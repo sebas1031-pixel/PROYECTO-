@@ -1,58 +1,57 @@
 package co.edu.poli.pif.model;
 import java.io.Serializable;
-
-/**
- * Entidad emisora de certificaciones.
- * Guarda identificador nombre pais y anio de fundacion.
- */
+/** Entidad que emite certificaciones. */
 public class EntidadEmisora implements Serializable {
-    private int id;
-    private String nombre;
-    private Pais pais;
-    private int aniofundacion;
 
-    /** Constructor por defecto. */
+    /** Identificador de la entidad. */
+    private int id;
+
+    /** Nombre de la entidad emisora. */
+    private String nombre;
+
+    /** País al que pertenece la entidad. */
+    private Pais pais;
+
+    /** Año de fundación de la entidad. */
+    private int anioFundacion;
+
     public EntidadEmisora() {}
 
-    /**
-     * Constructor completo.
-     * @param id identificador
-     * @param nombre nombre de la entidad
-     * @param pais pais de la entidad
-     * @param aniofundacion anio de fundacion
-     */
-    public EntidadEmisora(int id, String nombre, Pais pais, int aniofundacion){
-        this.id=id; this.nombre=nombre; this.pais=pais; this.aniofundacion=aniofundacion;
+    public EntidadEmisora(int id, String nombre, Pais pais, int anioFundacion) {
+        this.id = id;
+        this.nombre = nombre;
+        this.pais = pais;
+        this.anioFundacion = anioFundacion;
     }
 
     /** @return id */
-    public int getId(){ return id; }
+    public int getId() { return id; }
+
     /** @param id nuevo id */
-    public void setId(int id){ this.id=id; }
+    public void setId(int id) { this.id = id; }
+
     /** @return nombre */
-    public String getNombre(){ return nombre; }
+    public String getNombre() { return nombre; }
+
     /** @param nombre nuevo nombre */
-    public void setNombre(String nombre){ this.nombre=nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+
     /** @return pais */
-    public Pais getPais(){ return pais; }
+    public Pais getPais() { return pais; }
+
     /** @param pais nuevo pais */
-    public void setPais(Pais pais){ this.pais=pais; }
+    public void setPais(Pais pais) { this.pais = pais; }
+
     /** @return anio de fundacion */
-    public int getAniofundacion(){ return aniofundacion; }
-    /** @param aniofundacion nuevo anio de fundacion */
-    public void setAniofundacion(int aniofundacion){ this.aniofundacion=aniofundacion; }
+    public int getAnioFundacion() { return anioFundacion; }
 
-    /**
-     * Calcula la antiguedad de la entidad.
-     * @param anioActual anio actual
-     * @return edad no negativa
+    /** @param anioFundacion nuevo anio de fundacion */
+    public void setAnioFundacion(int anioFundacion) { this.anioFundacion = anioFundacion; }
+
+    /** @param anioActual año de referencia
+     *  @return antigüedad de la entidad en años
      */
-    public int antiguedad(int anioActual){
-        return Math.max(0, anioActual - aniofundacion);
-    }
+    public int antiguedad(int anioActual){ return Math.max(0, anioActual - anioFundacion); }
 
-    /** @return cadena de depuracion */
-    public String toString(){
-        return "EntidadEmisora{id=" + id + ", nombre='" + nombre + "', pais=" + pais + ", fundacion=" + aniofundacion + "}";
-    }
+    @Override public String toString() { return nombre; }
 }

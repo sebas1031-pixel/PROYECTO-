@@ -1,56 +1,55 @@
 package co.edu.poli.pif.model;
 import java.io.Serializable;
-/**
- * Objeto de valor Certificacion.
- * Guarda id nombre entidad emisora y fecha de emision.
- */
+/** Certificación del producto emitida por una entidad. */
 public class Certificacion implements Serializable {
-    private int idcertificacion;
-    private String nombrecertificacion;
-    private EntidadEmisora entidademisora;
-    private String fechaemision;
 
-    /** Constructor por defecto. */
+    /** Identificación de la certificación. */
+    private int identificacion;
+
+    /** Nombre de la certificación. */
+    private String nombreCertificacion;
+
+    /** Entidad que emite la certificación. */
+    private EntidadEmisora entidadEmisora;
+
+    /** Fecha de emisión de la certificación (texto). */
+    private String fechaEmision;
+
     public Certificacion() {}
 
-    /**
-     * Constructor completo.
-     * @param idcertificacion id de certificacion
-     * @param nombrecertificacion nombre de certificacion
-     * @param entidademisora entidad emisora
-     * @param fechaemision fecha de emision como texto
-     */
-    public Certificacion(int idcertificacion, String nombrecertificacion, EntidadEmisora entidademisora, String fechaemision){
-        this.idcertificacion=idcertificacion; this.nombrecertificacion=nombrecertificacion;
-        this.entidademisora=entidademisora; this.fechaemision=fechaemision;
+    public Certificacion(int identificacion, String nombreCertificacion,
+                         EntidadEmisora entidadEmisora, String fechaEmision) {
+        this.identificacion = identificacion;
+        this.nombreCertificacion = nombreCertificacion;
+        this.entidadEmisora = entidadEmisora;
+        this.fechaEmision = fechaEmision;
     }
 
     /** @return id */
-    public int getIdcertificacion(){ return idcertificacion; }
-    /** @param idcertificacion nuevo id */
-    public void setIdcertificacion(int idcertificacion){ this.idcertificacion=idcertificacion; }
+    public int getIdentificacion() { return identificacion; }
+
+    /** @param identificacion nuevo id */
+    public void setIdentificacion(int identificacion) { this.identificacion = identificacion; }
+
     /** @return nombre de certificacion */
-    public String getNombrecertificacion(){ return nombrecertificacion; }
-    /** @param nombrecertificacion nuevo nombre */
-    public void setNombrecertificacion(String nombrecertificacion){ this.nombrecertificacion=nombrecertificacion; }
+    public String getNombreCertificacion() { return nombreCertificacion; }
+
+    /** @param nombreCertificacion nuevo nombre */
+    public void setNombreCertificacion(String nombreCertificacion) { this.nombreCertificacion = nombreCertificacion; }
+
     /** @return entidad emisora */
-    public EntidadEmisora getEntidademisora(){ return entidademisora; }
-    /** @param entidademisora nueva entidad emisora */
-    public void setEntidademisora(EntidadEmisora entidademisora){ this.entidademisora=entidademisora; }
+    public EntidadEmisora getEntidadEmisora() { return entidadEmisora; }
+
+    /** @param entidadEmisora nueva entidad emisora */
+    public void setEntidadEmisora(EntidadEmisora entidadEmisora) { this.entidadEmisora = entidadEmisora; }
+
     /** @return fecha de emision */
-    public String getFechaemision(){ return fechaemision; }
-    /** @param fechaemision nueva fecha de emision */
-    public void setFechaemision(String fechaemision){ this.fechaemision=fechaemision; }
+    public String getFechaEmision() { return fechaEmision; }
 
-    /**
-     * Metodo de ejemplo segun UML.
-     * @param type etiqueta
-     * @return texto formateado
-     */
-    public String method(String type){ return "Certificacion.method(" + type + ") -> " + nombrecertificacion; }
+    /** @param fechaEmision nueva fecha de emision */
+    public void setFechaEmision(String fechaEmision) { this.fechaEmision = fechaEmision; }
 
-    /** @return cadena de depuracion */
-    public String toString(){
-        return "Certificacion{id=" + idcertificacion + ", nombre='" + nombrecertificacion + "', entidad=" + entidademisora + ", emision='" + fechaemision + "'}";
+    @Override public String toString() {
+        return nombreCertificacion + " (" + fechaEmision + ")";
     }
 }

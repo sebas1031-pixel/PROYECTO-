@@ -2,51 +2,65 @@ package co.edu.poli.pif.model;
 import java.io.Serializable;
 
 /**
- * Entidad Almacen con ubicacion y capacidad.
- * Permite calcular capacidad restante.
+ * Representa un almacén físico donde se guardan productos espaciales.
  */
 public class Almacen implements Serializable {
+
+    /** Identificador único del almacén. */
     private int id;
+
+    /** Ubicación física del almacén. */
     private String ubicacion;
+
+    /** Capacidad total del almacén (en unidades). */
     private int capacidad;
 
-    /** Constructor por defecto. */
+    /** Crea un almacén vacío. */
     public Almacen() {}
 
     /**
-     * Constructor completo.
-     * @param id identificador
-     * @param ubicacion texto de ubicacion
-     * @param capacidad capacidad en unidades
+     * Crea un almacén con datos básicos.
+     * @param id identificador del almacén
+     * @param ubicacion descripción de la ubicación
+     * @param capacidad capacidad máxima
      */
-    public Almacen(int id, String ubicacion, int capacidad){
-        this.id=id; this.ubicacion=ubicacion; this.capacidad=capacidad;
+    public Almacen(int id, String ubicacion, int capacidad) {
+        this.id = id;
+        this.ubicacion = ubicacion;
+        this.capacidad = capacidad;
     }
 
-    /** @return id */
-    public int getId(){ return id; }
-    /** @param id nuevo id */
-    public void setId(int id){ this.id=id; }
-    /** @return ubicacion */
-    public String getUbicacion(){ return ubicacion; }
-    /** @param ubicacion nueva ubicacion */
-    public void setUbicacion(String ubicacion){ this.ubicacion=ubicacion; }
-    /** @return capacidad */
-    public int getCapacidad(){ return capacidad; }
-    /** @param capacidad nueva capacidad */
-    public void setCapacidad(int capacidad){ this.capacidad=capacidad; }
-
-    /**
-     * Calcula capacidad restante.
-     * @param ocupado unidades ocupadas
-     * @return unidades restantes no negativas
+    /** Obtiene el identificador del almacén.
+     *  @return id
      */
-    public int capacidadRestante(int ocupado){
-        return Math.max(0, capacidad - Math.max(0, ocupado));
-    }
+    public int getId() { return id; }
 
-    /** @return cadena de depuracion */
-    public String toString(){
+    /** Actualiza el identificador del almacén.
+     *  @param id nuevo id
+     */
+    public void setId(int id) { this.id = id; }
+
+    /** Obtiene la ubicación del almacén.
+     *  @return ubicacion
+     */
+    public String getUbicacion() { return ubicacion; }
+
+    /** Actualiza la ubicación del almacén.
+     *  @param ubicacion nueva ubicación
+     */
+    public void setUbicacion(String ubicacion) { this.ubicacion = ubicacion; }
+
+    /** Obtiene la capacidad del almacén.
+     *  @return capacidad
+     */
+    public int getCapacidad() { return capacidad; }
+
+    /** Actualiza la capacidad del almacén.
+     *  @param capacidad nueva capacidad
+     */
+    public void setCapacidad(int capacidad) { this.capacidad = capacidad; }
+
+    @Override public String toString() {
         return "Almacen{id=" + id + ", ubicacion='" + ubicacion + "', capacidad=" + capacidad + "}";
     }
 }

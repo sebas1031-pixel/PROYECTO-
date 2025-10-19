@@ -1,42 +1,42 @@
 package co.edu.poli.pif.servicios;
 import co.edu.poli.pif.model.ProductoEspacial;
 /**
- * Interfaz CRUD basica para gestionar productos del inventario.
- * Define create readAll readId update y delete.
+ * Operaciones CRUD básicas sobre {@link ProductoEspacial}.
  */
 public interface OperacionCRUD {
+
     /**
-     * Crea un nuevo producto en el inventario.
-     * @param p producto no nulo
-     * @return texto de estado
+     * Inserta un nuevo producto y asigna ID.
+     * @param p producto a crear
+     * @return mensaje de resultado
      */
     String create(ProductoEspacial p);
 
     /**
-     * Retorna todos los productos en memoria.
-     * @return arreglo no nulo
+     * Devuelve todos los productos en memoria.
+     * @return arreglo de productos (puede ser vacío)
      */
     ProductoEspacial[] readAll();
 
     /**
-     * Busca un producto por id.
-     * @param id identificador
-     * @return producto o null
+     * Busca un producto por su identificador.
+     * @param id id a consultar
+     * @return producto encontrado o null
      */
     ProductoEspacial readId(int id);
 
     /**
-     * Reemplaza el producto con el id dado.
-     * @param id id objetivo
-     * @param p nuevo producto
-     * @return texto de estado
+     * Reemplaza los datos del producto con ese id.
+     * @param id identificador existente
+     * @param p nuevo estado del producto (se respeta el id)
+     * @return mensaje de resultado
      */
     String update(int id, ProductoEspacial p);
 
     /**
      * Elimina un producto por id.
-     * @param id identificador
-     * @return producto eliminado o null
+     * @param id identificador a eliminar
+     * @return producto eliminado o null si no existe
      */
     ProductoEspacial delete(int id);
 }

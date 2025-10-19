@@ -1,20 +1,20 @@
 package co.edu.poli.pif.servicios;
 /**
- * Interfaz para persistencia en archivos.
- * Define metodos de serializar y deserializar.
+ * Operaciones de persistencia binaria simple.
  */
 public interface OperacionArchivo {
+
     /**
-     * Escribe el inventario en un archivo binario.
-     * @param ruta ruta del archivo
-     * @return texto de estado
+     * Serializa el almacén de productos a un archivo .dat/.bin.
+     * @param ruta ruta destino
+     * @return mensaje de resultado
      */
     String serializar(String ruta);
 
     /**
-     * Carga inventario desde un archivo binario.
-     * @param ruta ruta del archivo
-     * @return texto de estado
+     * Carga el almacén de productos desde un archivo .dat/.bin.
+     * @param ruta ruta origen
+     * @return mensaje de resultado
      */
     String deserializar(String ruta);
 }

@@ -1,329 +1,253 @@
 package co.edu.poli.pif.vista;
-
+import java.util.Arrays;
 import java.util.Scanner;
 
 import co.edu.poli.pif.model.*;        // ProductoEspacial Consumible Repuesto EquipodeHerramienta
 import co.edu.poli.pif.servicios.*;    // ImplementacionOperacionCRUD OperacionArchivo Alimento RepuestoMecanico EquipodeSoldadura
-
 /**
- * Clase principal con menu de consola para inventario espacial.
- * Opciones Create ReadId ReadAll Update Delete Serializar Deserializar y Salir.
- * Create permite crear objetos de subclases y subsubclases.
- * ReadId consulta un producto por ID.
- * ReadAll lista el inventario.
- * Update modifica nombre y cantidad por ID.
- * Delete elimina un producto por ID.
- * Serializar guarda el inventario en archivo binario.
- * Deserializar lee un archivo y fusiona con el inventario actual.
+ * Vista de consola con menú CRUD + serializar/deserializar
+ * para gestionar {@link co.edu.poli.pif.model.ProductoEspacial}.
+ * <p>
+ * Opciones:
+ * 1) Crear, 2) Listar, 3) Buscar por ID, 4) Actualizar,
+ * 5) Eliminar, 6) Serializar, 7) Deserializar, 8) Salir.
  */
 public class Principal {
 
-    /** Servicio CRUD principal. */
-    private static final ImplementacionOperacionCRUD svc = new ImplementacionOperacionCRUD();
-    /** Lector de entrada por consola. */
-    private static final Scanner sc = new Scanner(System.in);
+    /** Lector de consola. */
+    private static final Scanner SC = new Scanner(System.in);
+    /** Servicio que implementa el CRUD + archivo binario. */
+    private static final ImplementacionOperacionCRUD SVC = new ImplementacionOperacionCRUD();
+
+    /** Crea la vista de consola (sin parámetros). */
+    public Principal() {}
 
     /**
-     * Punto de entrada de la aplicacion.
-     * Muestra el menu.
-     * Atiende opciones hasta elegir 0.
-     * @param args argumentos de linea de comandos. No usado.
+     * Punto de entrada de la aplicación.
+     * @param args sin uso
      */
     public static void main(String[] args) {
-        String op;
+        int op;
         do {
-            mostrarMenu();
-            op = sc.nextLine().trim();
+            menu();
+            op = leerInt("Opción: ");
             switch (op) {
-                case "1": crear(); break;          // Create
-                case "2": readIdUI(); break;       // ReadId
-                case "3": readAllUI(); break;      // ReadAll
-                case "4": actualizar(); break;     // Update
-                case "5": eliminar(); break;       // Delete
-                case "6": serializar(); break;     // Serializar
-                case "7": deserializar(); break;   // Deserializar
-                case "0": System.out.println("Saliendo..."); break; // Salir
-                default: System.out.println("Opcion invalida.");
+                case 1 -> crear();
+                case 2 -> listar();
+                case 3 -> buscarPorId();
+                case 4 -> actualizar();
+                case 5 -> eliminar();
+                case 6 -> serializar();
+                case 7 -> deserializar();
+                case 8 -> System.out.println("Saliendo...");
+                default -> System.out.println("Opción inválida");
             }
-            System.out.println();
-        } while (!"0".equals(op));
+        } while (op != 8);
     }
 
-    /** Imprime el menu principal. */
-    private static void mostrarMenu() {
-    	  System.out.println("===== MENU INVENTARIO =====");
-    	    System.out.println("1) Create        (crear un producto del inventario segun el tipo)");
-    	    System.out.println("2) ReadId        (ver los datos de un producto por su ID)");
-    	    System.out.println("3) ReadAll       (listar todos los productos del inventario)");
-    	    System.out.println("4) Update        (actualizar nombre y cantidad de un producto por ID)");
-    	    System.out.println("5) Delete        (eliminar un producto del inventario por ID)");
-    	    System.out.println("6) Serializar    (guardar el inventario actual en un archivo)");
-    	    System.out.println("7) Deserializar  (cargar desde archivo y fusionar con el inventario actual)");
-    	    System.out.println("0) Salir         (terminar el programa)");
-    	    System.out.print("Elige: ");
+    /** Imprime el menú principal. */
+    private static void menu() {
+        System.out.println("\n=== REGISTRO DE PRODUCTO ESPACIAL ===");
+        System.out.println("1. Crear");
+        System.out.println("2. Listar todos");
+        System.out.println("3. Buscar por ID");
+        System.out.println("4. Actualizar");
+        System.out.println("5. Eliminar");
+        System.out.println("6. Serializar (.dat)");
+        System.out.println("7. Deserializar (.dat)");
+        System.out.println("8. Salir");
     }
 
-    // ===== Opciones CRUD e IO =====
-
-    /**
-     * Opcion Create.
-     * Muestra sub menu.
-     * Crea un objeto del tipo elegido.
-     */
+    /** Opción 1: crear un nuevo producto. */
     private static void crear() {
-        System.out.println("Crear producto. Elige tipo:");
-        System.out.println("  1) Consumible");
-        System.out.println("  2) Repuesto");
-        System.out.println("  3) EquipodeHerramienta");
-        System.out.println("  4) Alimento");
-        System.out.println("  5) RepuestoMecanico");
-        System.out.println("  6) EquipodeSoldadura");
-        System.out.print("Tipo: ");
-        String t = sc.nextLine().trim();
+        System.out.println("\n--- Crear ---");
+        System.out.println("Tipo: 1) Consumible  2) EquipodeSoldadura  3) Repuesto");
+        int t = leerInt("Elija: ");
+        String nombre = leerStr("Nombre: ");
+        double masa = leerDouble("Masa (kg): ");
+        int cant = leerInt("Cantidad: ");
 
-        try {
-            switch (t) {
-                case "1": crearConsumible(); break;
-                case "2": crearRepuesto(); break;
-                case "3": crearEquipoHerramienta(); break;
-                case "4": crearAlimento(); break;
-                case "5": crearRepuestoMecanico(); break;
-                case "6": crearEquipoSoldadura(); break;
-                default: System.out.println("Tipo invalido.");
+        ProductoEspacial p;
+
+        if (t == 1) {
+            String fecha = leerStr("Fecha caducidad (dd/MM/yyyy o vacío): ");
+            System.out.println("¿Es Alimento? 1=Sí / 0=No");
+            int esAli = leerInt("> ");
+            if (esAli == 1) {
+                Alimento a = new Alimento();
+                a.setTipo(TipoProducto.CONSUMIBLE);
+                a.setNombre(nombre);
+                a.setMasaKg(masa);
+                a.setCantidad(cant);
+                a.setFechaCaducidad(fecha);
+                a.setTipoConsumible("Alimento");
+                a.setKcalPorUnidad(leerInt("kcal por unidad: "));
+                p = a;
+            } else {
+                p = new Consumible(nombre, masa, cant, fecha);
+                ((Consumible) p).setTipoConsumible("General");
             }
-        } catch (Exception e) {
-            System.out.println("Error al crear: " + e.getMessage());
+        } else if (t == 2) {
+            String tipoSold = leerStr("Tipo de soldadura (MIG/TIG/Arco): ");
+            int potencia = leerInt("Potencia (W): ");
+            boolean reqEnergia = leerInt("¿Requiere energía? 1=Sí / 0=No: ") == 1;
+            p = new EquipodeSoldadura(nombre, masa, cant, tipoSold, potencia, reqEnergia);
+        } else {
+            System.out.println("¿Es Repuesto Mecánico? 1=Sí / 0=No");
+            int esMec = leerInt("> ");
+            if (esMec == 1) {
+                RepuestoMecanico r = new RepuestoMecanico();
+                r.setTipo(TipoProducto.REPUESTO);
+                r.setNombre(nombre);
+                r.setMasaKg(masa);
+                r.setCantidad(cant);
+                r.setMaterialBase(leerStr("Material base: "));
+                p = r;
+            } else {
+                p = new Repuesto(nombre, masa, cant);
+            }
         }
+
+        System.out.println(SVC.create(p));
     }
 
-    /**
-     * Opcion ReadId.
-     * Pide ID.
-     * Muestra detalles si existe.
-     */
-    private static void readIdUI() {
-        int id = leerInt("ID a consultar: ");
-        ProductoEspacial p = svc.readId(id);
-        if (p == null) {
-            System.out.println("No existe un producto con ese ID");
-            return;
-        }
-        System.out.println("Objeto: " + p);
-        System.out.println("Listar(): " + p.listar());
-        System.out.println("Instrucciones: " + p.mostrarInstrucciones());
-        System.out.println("Verificacion: " + p.verificacionProducto(0) + " 0 OK 1 Vencido 2 Sin stock 3 Datos invalidos");
-    }
-
-    /**
-     * Opcion ReadAll.
-     * Lista todos los productos del inventario.
-     */
-    private static void readAllUI() {
-        ProductoEspacial[] arr = svc.readAll();
+    /** Opción 2: listar todos los productos. */
+    private static void listar() {
+        System.out.println("\n--- Listar ---");
+        var arr = SVC.readAll();
         if (arr.length == 0) {
-            System.out.println("(Inventario vacio)");
+            System.out.println("(sin registros)");
             return;
         }
-        for (ProductoEspacial p : arr) {
-            System.out.println(" - " + p.mostrarInstrucciones() + " | " + p.listar());
-        }
+        Arrays.stream(arr).forEach(pe ->
+            System.out.println(
+                pe.getId() + " | " + pe.mostrarInstrucciones() + " | " + pe.listar()
+            )
+        );
     }
 
-    /**
-     * Opcion Update.
-     * Modifica nombre y cantidad por ID.
-     * Mantiene demas campos.
-     */
+    /** Opción 3: buscar un producto por id. */
+    private static void buscarPorId() {
+        System.out.println("\n--- Buscar por ID ---");
+        int id = leerInt("ID: ");
+        var p = SVC.readId(id);
+        System.out.println(p == null ? "No existe" : p);
+    }
+
+    /** Opción 4: actualizar un producto existente. */
     private static void actualizar() {
+        System.out.println("\n--- Actualizar ---");
         int id = leerInt("ID a actualizar: ");
-        ProductoEspacial actual = svc.readId(id);
+        var actual = SVC.readId(id);
         if (actual == null) {
-            System.out.println("No existe un producto con ese ID");
+            System.out.println("No existe ese ID");
             return;
         }
-        System.out.println("Actual: " + actual.mostrarInstrucciones());
-        String nombre = leerStr("Nuevo nombre. Enter para dejar igual: ");
-        String cantStr = leerStr("Nueva cantidad. Enter para dejar igual: ");
 
-        if (!nombre.isBlank()) actual.setNombre(nombre);
-        if (!cantStr.isBlank()) {
-            try {
-                int c = Integer.parseInt(cantStr);
-                actual.setCantidad(Math.max(0, c));
-            } catch (NumberFormatException e) {
-                System.out.println("Cantidad invalida. Se deja igual.");
+        String nombre = leerStr("Nombre (" + actual.getNombre() + "): ");
+        double masa = leerDouble("Masa kg (" + actual.getMasaKg() + "): ");
+        int cant = leerInt("Cantidad (" + actual.getCantidad() + "): ");
+
+        ProductoEspacial p;
+
+        if (actual instanceof Alimento a0) {
+            Alimento a = new Alimento();
+            a.setNombre(nombre.isBlank() ? a0.getNombre() : nombre);
+            a.setMasaKg(masa <= 0 ? a0.getMasaKg() : masa);
+            a.setCantidad(cant < 0 ? a0.getCantidad() : cant);
+            a.setFechaCaducidad(leerStr("Fecha caducidad (" + a0.getFechaCaducidad() + ") nueva (vacío para dejar): ")
+                    .trim());
+            if (a.getFechaCaducidad() == null || a.getFechaCaducidad().isBlank()) {
+                a.setFechaCaducidad(a0.getFechaCaducidad());
             }
+            a.setTipoConsumible("Alimento");
+            a.setKcalPorUnidad(leerInt("kcal por unidad (nuevo): "));
+            p = a;
+
+        } else if (actual instanceof Consumible c0) {
+            String fecha = leerStr("Fecha caducidad (" + c0.getFechaCaducidad() + "): ");
+            p = new Consumible(
+                nombre.isBlank() ? c0.getNombre() : nombre,
+                masa <= 0 ? c0.getMasaKg() : masa,
+                cant < 0 ? c0.getCantidad() : cant,
+                fecha.isBlank() ? c0.getFechaCaducidad() : fecha
+            );
+            ((Consumible) p).setTipoConsumible(c0.getTipoConsumible());
+
+        } else if (actual instanceof EquipodeSoldadura e0) {
+            EquipodeSoldadura e = new EquipodeSoldadura();
+            e.setNombre(nombre.isBlank() ? e0.getNombre() : nombre);
+            e.setMasaKg(masa <= 0 ? e0.getMasaKg() : masa);
+            e.setCantidad(cant < 0 ? e0.getCantidad() : cant);
+            String ts = leerStr("Tipo soldadura (" + e0.getTipoSoldadura() + ") nuevo (vacío para dejar): ");
+            e.setTipoSoldadura(ts.isBlank() ? e0.getTipoSoldadura() : ts);
+            int pw = leerInt("Potencia W (" + e0.getPotenciaW() + ") nueva: ");
+            e.setPotenciaW(pw <= 0 ? e0.getPotenciaW() : pw);
+            e.setRequiereEnergia(leerInt("¿Requiere energía? 1=Sí / 0=No: ") == 1);
+            p = e;
+
+        } else if (actual instanceof RepuestoMecanico r0) {
+            RepuestoMecanico r = new RepuestoMecanico();
+            r.setNombre(nombre.isBlank() ? r0.getNombre() : nombre);
+            r.setMasaKg(masa <= 0 ? r0.getMasaKg() : masa);
+            r.setCantidad(cant < 0 ? r0.getCantidad() : cant);
+            String mat = leerStr("Material base (" + r0.getMaterialBase() + ") nuevo (vacío para dejar): ");
+            r.setMaterialBase(mat.isBlank() ? r0.getMaterialBase() : mat);
+            p = r;
+
+        } else {
+            Repuesto r0 = (Repuesto) actual;
+            p = new Repuesto(
+                nombre.isBlank() ? r0.getNombre() : nombre,
+                masa <= 0 ? r0.getMasaKg() : masa,
+                cant < 0 ? r0.getCantidad() : cant
+            );
         }
-        System.out.println(svc.update(id, actual));
+
+        System.out.println(SVC.update(id, p));
     }
 
-    /**
-     * Opcion Delete.
-     * Elimina un producto por ID.
-     */
+    /** Opción 5: eliminar producto por id. */
     private static void eliminar() {
-        int id = leerInt("ID a eliminar: ");
-        ProductoEspacial del = svc.delete(id);
-        System.out.println(del == null ? "No existia ese ID" : "Eliminado: " + del.getNombre());
+        System.out.println("\n--- Eliminar ---");
+        int id = leerInt("ID: ");
+        var rem = SVC.delete(id);
+        System.out.println(rem == null ? "No existe" : "Eliminado: " + rem.mostrarInstrucciones());
     }
 
-    /**
-     * Opcion Serializar.
-     * Guarda inventario a archivo binario.
-     */
+    /** Opción 6: serializar a archivo binario. */
     private static void serializar() {
-        String ruta = leerStr("Ruta archivo. Ejemplo productos.dat: ");
-        OperacionArchivo arch = svc;
-        System.out.println(arch.serializar(ruta));
+        System.out.println("\n--- Serializar ---");
+        String ruta = leerStr("Ruta destino (.dat): ");
+        System.out.println(SVC.serializar(ruta));
     }
 
-    /**
-     * Opcion Deserializar.
-     * Carga archivo binario y fusiona con inventario actual.
-     */
+    /** Opción 7: deserializar desde archivo binario. */
     private static void deserializar() {
-        String ruta = leerStr("Ruta archivo. Ejemplo productos.dat: ");
-        ImplementacionOperacionCRUD cargado = new ImplementacionOperacionCRUD();
-        System.out.println(cargado.deserializar(ruta));
-        for (ProductoEspacial p : cargado.readAll()) {
-            System.out.println(svc.create(p));
-        }
-        System.out.println("Inventario fusionado.");
+        System.out.println("\n--- Deserializar ---");
+        String ruta = leerStr("Ruta origen (.dat): ");
+        System.out.println(SVC.deserializar(ruta));
     }
 
-    // ===== Constructores de objetos =====
+    // ================= Helpers de entrada =================
 
-    /** Crea un objeto de tipo Consumible. */
-    private static void crearConsumible() {
-        int id = leerInt("ID: ");
-        String nombre = leerStr("Nombre: ");
-        double masa = leerDouble("Masa kg: ");
-        int cant = leerInt("Cantidad: ");
-        String fecha = leerStr("Fecha venc dd MM yyyy con slash: ");
-        String tipo = leerStr("Tipo consumible: ");
-        ProductoEspacial obj = new Consumible(id, nombre, masa, cant, fecha, tipo);
-        System.out.println(svc.create(obj));
+    /** Lee un entero desde consola. */
+    private static int leerInt(String msg){
+        System.out.print(msg);
+        while(!SC.hasNextInt()){ System.out.print("Ingrese un entero: "); SC.next(); }
+        int v = SC.nextInt(); SC.nextLine(); return v;
     }
 
-    /** Crea un objeto de tipo Repuesto. */
-    private static void crearRepuesto() {
-        int id = leerInt("ID: ");
-        String nombre = leerStr("Nombre: ");
-        double masa = leerDouble("Masa kg: ");
-        int cant = leerInt("Cantidad: ");
-        int parte = leerInt("Numero de parte: ");
-        String vida = leerStr("Vida util: ");
-        boolean crit = leerBool("Componente critico s o n: ");
-        ProductoEspacial obj = new Repuesto(id, nombre, masa, cant, parte, vida, crit);
-        System.out.println(svc.create(obj));
+    /** Lee un double desde consola. */
+    private static double leerDouble(String msg){
+        System.out.print(msg);
+        while(!SC.hasNextDouble()){ System.out.print("Ingrese un número: "); SC.next(); }
+        double v = SC.nextDouble(); SC.nextLine(); return v;
     }
 
-    /** Crea un objeto de tipo EquipodeHerramienta. */
-    private static void crearEquipoHerramienta() {
-        int id = leerInt("ID: ");
-        String nombre = leerStr("Nombre: ");
-        double masa = leerDouble("Masa kg: ");
-        int cant = leerInt("Cantidad: ");
-        double desgaste = leerDouble("Nivel desgaste 0 a 1: ");
-        boolean energia = leerBool("Requiere energia s o n: ");
-        ProductoEspacial obj = new EquipodeHerramienta(id, nombre, masa, cant, desgaste, energia);
-        System.out.println(svc.create(obj));
-    }
-
-    /** Crea un objeto de tipo Alimento. Sub sub clase de Consumible. */
-    private static void crearAlimento() {
-        int id = leerInt("ID: ");
-        String nombre = leerStr("Nombre: ");
-        double masa = leerDouble("Masa kg: ");
-        int cant = leerInt("Cantidad: ");
-        String fecha = leerStr("Fecha venc dd MM yyyy con slash: ");
-        String tipo = leerStr("Tipo consumible: ");
-        int kcal = leerInt("Kcal por unidad: ");
-        ProductoEspacial obj = new Alimento(id, nombre, masa, cant, fecha, tipo, kcal);
-        System.out.println(svc.create(obj));
-    }
-
-    /** Crea un objeto de tipo RepuestoMecanico. Sub sub clase de Repuesto. */
-    private static void crearRepuestoMecanico() {
-        int id = leerInt("ID: ");
-        String nombre = leerStr("Nombre: ");
-        double masa = leerDouble("Masa kg: ");
-        int cant = leerInt("Cantidad: ");
-        int parte = leerInt("Numero de parte: ");
-        String vida = leerStr("Vida util: ");
-        boolean crit = leerBool("Componente critico s o n: ");
-        String material = leerStr("Material base: ");
-        ProductoEspacial obj = new RepuestoMecanico(id, nombre, masa, cant, parte, vida, crit, material);
-        System.out.println(svc.create(obj));
-    }
-
-    /** Crea un objeto de tipo EquipodeSoldadura. Sub sub clase de EquipodeHerramienta. */
-    private static void crearEquipoSoldadura() {
-        int id = leerInt("ID: ");
-        String nombre = leerStr("Nombre: ");
-        double masa = leerDouble("Masa kg: ");
-        int cant = leerInt("Cantidad: ");
-        double desgaste = leerDouble("Nivel desgaste 0 a 1: ");
-        boolean energia = leerBool("Requiere energia s o n: ");
-        String tipo = leerStr("Tipo de soldadura: ");
-        int potencia = leerInt("Potencia W: ");
-        ProductoEspacial obj = new EquipodeSoldadura(id, nombre, masa, cant, desgaste, energia, tipo, potencia);
-        System.out.println(svc.create(obj));
-    }
-
-    // ===== Entradas seguras =====
-
-    /**
-     * Lee un entero con validacion.
-     * @param prompt texto a mostrar
-     * @return entero valido
-     */
-    private static int leerInt(String prompt) {
-        while (true) {
-            System.out.print(prompt);
-            String s = sc.nextLine().trim();
-            try { return Integer.parseInt(s); }
-            catch (NumberFormatException e) { System.out.println("Numero invalido."); }
-        }
-    }
-
-    /**
-     * Lee un double con validacion.
-     * Usa punto decimal.
-     * @param prompt texto a mostrar
-     * @return double valido
-     */
-    private static double leerDouble(String prompt) {
-        while (true) {
-            System.out.print(prompt);
-            String s = sc.nextLine().trim();
-            try { return Double.parseDouble(s); }
-            catch (NumberFormatException e) { System.out.println("Numero invalido."); }
-        }
-    }
-
-    /**
-     * Lee una cadena de texto.
-     * @param prompt texto a mostrar
-     * @return cadena ingresada
-     */
-    private static String leerStr(String prompt) {
-        System.out.print(prompt);
-        return sc.nextLine();
-    }
-
-    /**
-     * Lee un booleano con s o n.
-     * @param prompt texto a mostrar
-     * @return true o false segun respuesta
-     */
-    private static boolean leerBool(String prompt) {
-        while (true) {
-            System.out.print(prompt);
-            String s = sc.nextLine().trim().toLowerCase();
-            if (s.equals("s") || s.equals("si")) return true;
-            if (s.equals("n") || s.equals("no")) return false;
-            System.out.println("Responde s o n.");
-        }
+    /** Lee una línea de texto. */
+    private static String leerStr(String msg){
+        System.out.print(msg);
+        return SC.nextLine().trim();
     }
 }

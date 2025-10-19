@@ -1,164 +1,230 @@
 package co.edu.poli.pif.model;
 import java.io.Serializable; import java.text.*; import java.util.*;
 /**
- * Clase base abstracta para todos los productos del inventario.
- * Centraliza campos comunes reglas de verificacion y metodos de utilidad.
+ * Superclase del dominio que representa un producto crítico de misión.
+ * Contiene atributos y comportamiento común para todas las ramas.
  */
 public abstract class ProductoEspacial implements Serializable {
-    private int id;
-    private Fabricante fabricante;
-    private Ingrediente ingrediente;
-    private String nombre;
-    private TipoProducto tipo;
-    private double masaKg;
-    private Categoria categoria;
-    private int cantidad;
-    private Certificacion certificacion;
-    private String estado;
-    private String fechaCaducidad;
-    private Almacen almacen;
 
-    /** Constructor por defecto. */
+    /** Identificador interno (autonumérico en servicios). */
+    protected int id;
+    /** Fabricante del producto. */
+    protected Fabricante fabricante;
+    /** Ingrediente o material principal (opcional). */
+    protected Ingrediente ingrediente;
+    /** Nombre legible del producto. */
+    protected String nombre;
+    /** Tipo general del producto. */
+    protected TipoProducto tipo;
+    /** Masa total en kilogramos. */
+    protected double masaKg;
+    /** Categoría del producto. */
+    protected Categoria categoria;
+    /** Cantidad en inventario. */
+    protected int cantidad;
+    /** Certificación asociada (si aplica). */
+    protected Certificacion certificacion;
+    /** Estado operativo (ej. OK, VENCIDO, MANTENIMIENTO). */
+    protected String estado;
+    /** Fecha de caducidad (para consumibles), como texto. */
+    protected String fechaCaducidad;
+    /** Almacén en el que se guarda el producto. */
+    protected Almacen almacen;
+
+    /** Constructor vacío para serialización. */
     public ProductoEspacial() {}
 
     /**
-     * Constructor minimo con identidad y masa.
-     * @param id id del producto
-     * @param nombre nombre del producto
-     * @param tipo tipo de producto
-     * @param masaKg masa en kilogramos
-     * @param cantidad unidades en inventario
+     * Crea un producto con datos básicos.
+     * @param nombre nombre legible
+     * @param tipo tipo general del producto
+     * @param masaKg masa total en kg
+     * @param cantidad cantidad en inventario
      */
-    public ProductoEspacial(int id, String nombre, TipoProducto tipo, double masaKg, int cantidad){
-        this.id=id; this.nombre=nombre; this.tipo=tipo; this.masaKg=Math.max(0,masaKg); this.cantidad=Math.max(0,cantidad);
+    public ProductoEspacial(String nombre, TipoProducto tipo, double masaKg, int cantidad) {
+        this.nombre = nombre;
+        this.tipo = tipo;
+        this.masaKg = masaKg;
+        this.cantidad = cantidad;
     }
 
-    /** @return id */
+    /** Devuelve el identificador interno del producto.
+     *  @return id
+     */
     public int getId(){ return id; }
-    /** @param id nuevo id */
-    public void setId(int id){ this.id=id; }
-    /** @return fabricante */
+
+    /** Establece el identificador interno del producto.
+     *  @param id nuevo id
+     */
+    public void setId(int id){ this.id = id; }
+
+    /** Devuelve el fabricante asociado.
+     *  @return fabricante
+     */
     public Fabricante getFabricante(){ return fabricante; }
-    /** @param fabricante nuevo fabricante */
-    public void setFabricante(Fabricante fabricante){ this.fabricante=fabricante; }
-    /** @return ingrediente */
+
+    /** Cambia el fabricante asociado.
+     *  @param fabricante nuevo fabricante
+     */
+    public void setFabricante(Fabricante fabricante){ this.fabricante = fabricante; }
+
+    /** Devuelve el ingrediente principal (si aplica).
+     *  @return ingrediente
+     */
     public Ingrediente getIngrediente(){ return ingrediente; }
-    /** @param ingrediente nuevo ingrediente */
-    public void setIngrediente(Ingrediente ingrediente){ this.ingrediente=ingrediente; }
-    /** @return nombre */
+
+    /** Define el ingrediente principal.
+     *  @param ingrediente nuevo ingrediente
+     */
+    public void setIngrediente(Ingrediente ingrediente){ this.ingrediente = ingrediente; }
+
+    /** Nombre legible del producto.
+     *  @return nombre
+     */
     public String getNombre(){ return nombre; }
-    /** @param nombre nuevo nombre */
-    public void setNombre(String nombre){ this.nombre=nombre; }
-    /** @return tipo de producto */
+
+    /** Actualiza el nombre legible del producto.
+     *  @param nombre nuevo nombre
+     */
+    public void setNombre(String nombre){ this.nombre = nombre; }
+
+    /** Tipo general del producto.
+     *  @return tipo de producto
+     */
     public TipoProducto getTipo(){ return tipo; }
-    /** @param tipo nuevo tipo */
-    public void setTipo(TipoProducto tipo){ this.tipo=tipo; }
-    /** @return masa en kg */
+
+    /** Define el tipo general del producto.
+     *  @param tipo nuevo tipo
+     */
+    public void setTipo(TipoProducto tipo){ this.tipo = tipo; }
+
+    /** Masa total en kilogramos.
+     *  @return masa en kg
+     */
     public double getMasaKg(){ return masaKg; }
-    /** @param masaKg nueva masa */
-    public void setMasaKg(double masaKg){ this.masaKg=Math.max(0,masaKg); }
-    /** @return categoria */
+
+    /** Actualiza la masa total en kilogramos.
+     *  @param masaKg nueva masa
+     */
+    public void setMasaKg(double masaKg){ this.masaKg = masaKg; }
+
+    /** Categoría del producto.
+     *  @return categoria
+     */
     public Categoria getCategoria(){ return categoria; }
-    /** @param categoria nueva categoria */
-    public void setCategoria(Categoria categoria){ this.categoria=categoria; }
-    /** @return cantidad */
+
+    /** Cambia la categoría del producto.
+     *  @param categoria nueva categoria
+     */
+    public void setCategoria(Categoria categoria){ this.categoria = categoria; }
+
+    /** Cantidad disponible en inventario.
+     *  @return cantidad
+     */
     public int getCantidad(){ return cantidad; }
-    /** @param cantidad nueva cantidad */
-    public void setCantidad(int cantidad){ this.cantidad=Math.max(0,cantidad); }
-    /** @return certificacion */
+
+    /** Ajusta la cantidad disponible.
+     *  @param cantidad nueva cantidad
+     */
+    public void setCantidad(int cantidad){ this.cantidad = cantidad; }
+
+    /** Certificación asociada (si existe).
+     *  @return certificacion
+     */
     public Certificacion getCertificacion(){ return certificacion; }
-    /** @param certificacion nueva certificacion */
-    public void setCertificacion(Certificacion certificacion){ this.certificacion=certificacion; }
-    /** @return estado */
+
+    /** Cambia la certificación asociada.
+     *  @param certificacion nueva certificacion
+     */
+    public void setCertificacion(Certificacion certificacion){ this.certificacion = certificacion; }
+
+    /** Estado operativo del producto.
+     *  @return estado
+     */
     public String getEstado(){ return estado; }
-    /** @param estado nuevo estado */
-    public void setEstado(String estado){ this.estado=estado; }
-    /** @return fecha de caducidad como texto */
+
+    /** Cambia el estado operativo.
+     *  @param estado nuevo estado
+     */
+    public void setEstado(String estado){ this.estado = estado; }
+
+    /** Texto de fecha de caducidad (si aplica).
+     *  @return fecha de caducidad como texto
+     */
     public String getFechaCaducidad(){ return fechaCaducidad; }
-    /** @param fechaCaducidad nueva fecha de caducidad */
-    public void setFechaCaducidad(String fechaCaducidad){ this.fechaCaducidad=fechaCaducidad; }
-    /** @return almacen */
+
+    /** Cambia la fecha de caducidad.
+     *  @param fechaCaducidad nueva fecha de caducidad
+     */
+    public void setFechaCaducidad(String fechaCaducidad){ this.fechaCaducidad = fechaCaducidad; }
+
+    /** Almacén en el que se guarda el producto.
+     *  @return almacen
+     */
     public Almacen getAlmacen(){ return almacen; }
-    /** @param almacen nuevo almacen */
-    public void setAlmacen(Almacen almacen){ this.almacen=almacen; }
 
-    /** @return true si el producto es de tipo consumible */
-    public boolean esConsumible(){ return TipoProducto.CONSUMIBLE.equals(this.tipo); }
+    /** Cambia el almacén asociado.
+     *  @param almacen nuevo almacen
+     */
+    public void setAlmacen(Almacen almacen){ this.almacen = almacen; }
 
-    /**
-     * Devuelve etiqueta corta de instrucciones.
-     * @return etiqueta formateada
+    /** Indica si el producto es de tipo consumible.
+     *  @return true si el producto es de tipo consumible
+     */
+    public boolean esConsumible(){ return tipo == TipoProducto.CONSUMIBLE; }
+
+    /** Devuelve una etiqueta compacta para listados.
+     *  @return texto con datos clave (final)
      */
     public final String mostrarInstrucciones(){
-        return "[#" + id + "] " + nombre + " - " + (tipo!=null?tipo.name():"SIN_TIPO");
+        return "ID "+id+" • "+nombre+" • "+tipo+" • x"+cantidad+" • "+masaKg+"kg";
     }
 
     /**
-     * Verifica el estado del producto.
-     * @param modoVisual bandera de render no usada
-     * @return 0 OK 1 vencido 2 sin stock 3 datos invalidos
+     * Verifica reglas básicas del producto para visualización o auditoría.
+     * @param modoVisual modo de verificación (no usado, reservado)
+     * @return 0=OK, 1=VENCIDO, 2=BAJO_STOCK, 3=DATOS_INVALIDOS
      */
     public int verificacionProducto(int modoVisual){
-        if (masaKg < 0 || cantidad < 0) return 3;
+        if (nombre==null || nombre.isBlank() || masaKg<0 || cantidad<0) return 3;
         if (esConsumible() && fechaEstaVencida()) return 1;
-        if (cantidad == 0) return 2;
+        if (cantidad==0) return 2;
         return 0;
     }
 
-    /**
-     * Registra un movimiento de stock.
-     * No permite cantidades negativas.
-     * @param delta unidades a sumar o restar
+    /** Devuelve la representación legible del producto.
+     *  @return texto legible
      */
-    public void registrarMovimiento(int delta){
-        int nuev=cantidad+delta; if(nuev<0) nuev=0; setCantidad(nuev);
-    }
+    @Override public String toString(){ return mostrarInstrucciones(); }
+
+    /** Devuelve una ficha específica según la subclase.
+     *  @return texto con datos particulares
+     */
+    public abstract String listar();
 
     /**
-     * Indica si la fecha de caducidad ya paso.
-     * @return true si esta vencido
+     * Ajusta inventario (+ingreso / -salida) sin bajar de 0.
+     * @param delta variación de inventario
      */
-    public boolean fechaEstaVencida(){
-        Date f=parseFecha(this.fechaCaducidad); if(f==null) return false; return new Date().after(f);
-    }
+    public void registrarMovimiento(int delta){ this.cantidad = Math.max(0, this.cantidad + delta); }
 
-    /** @return masa base total */
+    /** Indica si la fecha está vencida (regla simple basada en estado).
+     *  @return true si el estado es "VENCIDO"
+     */
+    public boolean fechaEstaVencida(){ return "VENCIDO".equalsIgnoreCase(estado); }
+
+    /** Devuelve la masa base total del producto.
+     *  @return masa base total
+     */
     public double calcularMasaBase(){ return masaKg; }
 
     /**
-     * Calcula masa base segun condicion.
-     * @param condicion valores unitaria conempaque o total
-     * @return masa calculada
+     * Devuelve la masa base condicionada (sobrecarga simple).
+     * @param condicion "unitaria" para masa por unidad, otro valor para total
+     * @return masa en kg según condición
      */
     public double calcularMasaBase(String condicion){
-        String c = condicion==null? "" : condicion.toLowerCase().trim();
-        switch(c){
-            case "unitaria": return cantidad>0? masaKg/cantidad : masaKg;
-            case "conempaque": return masaKg*1.05;
-            case "total":
-            default: return masaKg;
-        }
+        if ("unitaria".equalsIgnoreCase(condicion)) return cantidad<=0?0:masaKg/cantidad;
+        return calcularMasaBase();
     }
-
-    /**
-     * Parsea una fecha dd/MM/yyyy.
-     * Protegido para reutilizar en subclases.
-     * @param ddMMyyyy texto de fecha
-     * @return fecha o null
-     */
-    protected Date parseFecha(String ddMMyyyy){
-        if (ddMMyyyy==null || ddMMyyyy.isBlank()) return null;
-        try { return new SimpleDateFormat("dd/MM/yyyy").parse(ddMMyyyy); } catch(ParseException e){ return null; }
-    }
-
-    /** @return cadena de depuracion */
-    public String toString(){
-        return "ProductoEspacial{id=" + id + ", nombre='" + nombre + "', tipo=" + tipo + ", masaKg=" + masaKg + ", cantidad=" + cantidad + ", estado='" + estado + "'}";
-    }
-
-    /**
-     * Resumen imprimible requerido por el UML.
-     * @return texto resumen
-     */
-    public abstract String listar();
 }

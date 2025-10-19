@@ -2,74 +2,85 @@ package co.edu.poli.pif.servicios;
 import co.edu.poli.pif.model.ProductoEspacial;
 import java.io.*; import java.util.*;
 /**
- * Implementacion en memoria de CRUD con soporte de archivos.
- * Usa serializacion binaria para guardar y cargar la lista.
+ * Implementación en memoria del CRUD con serialización binaria.
+ * Mantiene un {@link LinkedHashMap} para preservar el orden de inserción.
  */
-@SuppressWarnings("unchecked")
 public class ImplementacionOperacionCRUD implements OperacionCRUD, OperacionArchivo, Serializable {
-    /** Lista interna de inventario. */
-    private final List<ProductoEspacial> inventario = new ArrayList<>();
+
+    /** Almacén en memoria indexado por ID. */
+    private final Map<Integer, ProductoEspacial> data = new LinkedHashMap<>();
+    /** Siguiente ID a asignar. */
+    private int nextId = 1;
+
+    /** Crea el servicio con un almacén vacío. */
+    public ImplementacionOperacionCRUD() {}
+
+    /** Genera un ID incremental.
+     *  @return nuevo id
+     */
+    private int generarId(){ return nextId++; }
 
     /** {@inheritDoc} */
-    public String create(ProductoEspacial p){
-        if(p==null) return "ERROR: objeto null";
-        if(readId(p.getId())!=null) return "ERROR: ID duplicado";
-        inventario.add(p); return "OK: creado ID=" + p.getId();
+    @Override
+    public String create(ProductoEspacial p) {
+        if (p == null) return "ERROR: objeto nulo";
+        p.setId(generarId());
+        data.put(p.getId(), p);
+        return "OK: creado ID " + p.getId();
     }
 
     /** {@inheritDoc} */
-    public ProductoEspacial[] readAll(){ return inventario.toArray(new ProductoEspacial[0]); }
-
-    /** {@inheritDoc} */
-    public ProductoEspacial readId(int id){
-        for(ProductoEspacial p:inventario){ if(p.getId()==id) return p; } return null;
+    @Override
+    public ProductoEspacial[] readAll() {
+        return data.values().toArray(new ProductoEspacial[0]);
     }
 
     /** {@inheritDoc} */
-    public String update(int id, ProductoEspacial p){
-        if(p==null) return "ERROR: objeto null";
-        for(int i=0;i<inventario.size();i++){
-            if(inventario.get(i).getId()==id){ inventario.set(i,p); return "OK: actualizado ID=" + id; }
+    @Override
+    public ProductoEspacial readId(int id) {
+        return data.get(id);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public String update(int id, ProductoEspacial p) {
+        if (!data.containsKey(id)) return "ERROR: no existe ID " + id;
+        if (p == null) return "ERROR: objeto nulo";
+        p.setId(id);
+        data.put(id, p);
+        return "OK: actualizado ID " + id;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public ProductoEspacial delete(int id) {
+        return data.remove(id);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public String serializar(String ruta) {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(ruta))) {
+            oos.writeObject(nextId);
+            oos.writeObject(new ArrayList<>(data.values()));
+            return "OK: serializado en " + ruta;
+        } catch (IOException e) {
+            return "ERROR serializando: " + e.getMessage();
         }
-        return "ERROR: no existe ID=" + id;
     }
 
     /** {@inheritDoc} */
-    public ProductoEspacial delete(int id){
-        Iterator<ProductoEspacial> it=inventario.iterator();
-        while(it.hasNext()){
-            ProductoEspacial p=it.next();
-            if(p.getId()==id){ it.remove(); return p; }
-        }
-        return null;
-    }
-
-    /** {@inheritDoc} */
-    public String serializar(String ruta){
-        try(ObjectOutputStream oos=new ObjectOutputStream(new FileOutputStream(ruta))){
-            oos.writeObject(inventario);
-            return "OK: archivo guardado en " + ruta + " | objetos=" + inventario.size();
-        } catch(NotSerializableException nse){
-            return "Error al guardar: NotSerializableException - " + nse.getMessage();
-        } catch(IOException e){
-            return "Error al guardar: " + e.getClass().getSimpleName() + " - " + e.getMessage();
-        }
-    }
-
-    /** {@inheritDoc} */
-    public String deserializar(String ruta){
-        File f=new File(ruta); if(!f.exists()) return "ERROR: archivo no existe -> " + ruta;
-        try(ObjectInputStream ois=new ObjectInputStream(new FileInputStream(ruta))){
-            Object obj=ois.readObject();
-            if(obj instanceof List){
-                this.inventario.clear();
-                this.inventario.addAll((List<ProductoEspacial>)obj);
-                return "OK: archivo cargado desde " + ruta + " | objetos=" + inventario.size();
-            } else {
-                return "ERROR: contenido inesperado en " + ruta;
-            }
-        } catch(Exception e){
-            return "Error al leer: " + e.getClass().getSimpleName() + " - " + e.getMessage();
+    @SuppressWarnings("unchecked")
+    @Override
+    public String deserializar(String ruta) {
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(ruta))) {
+            this.nextId = (Integer) ois.readObject();
+            List<ProductoEspacial> lista = (List<ProductoEspacial>) ois.readObject();
+            data.clear();
+            for (ProductoEspacial p : lista) data.put(p.getId(), p);
+            return "OK: deserializado (" + data.size() + " registros)";
+        } catch (IOException | ClassNotFoundException e) {
+            return "ERROR deserializando: " + e.getMessage();
         }
     }
 }

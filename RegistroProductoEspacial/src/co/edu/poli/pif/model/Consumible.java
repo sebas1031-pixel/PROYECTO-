@@ -1,52 +1,45 @@
 package co.edu.poli.pif.model;
 import java.io.Serializable;
 /**
- * Subclase de ProductoEspacial para bienes consumibles.
- * Maneja fecha de vencimiento y tipo de consumible.
+ * Rama de productos que vencen (alimentos, medicinas, etc.).
  */
 public class Consumible extends ProductoEspacial implements Serializable {
-    private String fechaVencimiento;
+
+    /** Tipo de consumible (Alimento, Medicamento, etc.). */
     private String tipoConsumible;
 
-    /** Constructor por defecto. */
-    public Consumible() {}
+    /** Constructor por defecto: fija el tipo como CONSUMIBLE. */
+    public Consumible(){ this.tipo = TipoProducto.CONSUMIBLE; }
 
     /**
-     * Constructor completo.
-     * @param id id
-     * @param nombre nombre
-     * @param masaKg masa en kg
-     * @param cantidad cantidad
-     * @param fechaVencimiento fecha dd/MM/yyyy
-     * @param tipoConsumible tipo de consumible
+     * Crea un consumible con datos básicos.
+     * @param nombre nombre del producto
+     * @param masa masa total en kg
+     * @param cant cantidad en inventario
+     * @param fecha fecha de caducidad como texto
      */
-    public Consumible(int id,String nombre,double masaKg,int cantidad,String fechaVencimiento,String tipoConsumible){
-        super(id,nombre,TipoProducto.CONSUMIBLE,masaKg,cantidad);
-        this.fechaVencimiento=fechaVencimiento; this.tipoConsumible=tipoConsumible; setFechaCaducidad(fechaVencimiento);
+    public Consumible(String nombre,double masa,int cant,String fecha){
+        super(nombre, TipoProducto.CONSUMIBLE, masa, cant);
+        this.fechaCaducidad = fecha;
     }
 
-    /** @return texto de fecha de vencimiento */
-    public String getFechaVencimiento(){ return fechaVencimiento; }
-
-    /** @param fechaVencimiento nueva fecha de vencimiento */
-    public void setFechaVencimiento(String fechaVencimiento){
-        this.fechaVencimiento=fechaVencimiento; setFechaCaducidad(fechaVencimiento);
-    }
-
-    /** @return tipo de consumible */
+    /** Devuelve el tipo de consumible.
+     *  @return tipo de consumible
+     */
     public String getTipoConsumible(){ return tipoConsumible; }
-    /** @param tipoConsumible nuevo tipo */
-    public void setTipoConsumible(String tipoConsumible){ this.tipoConsumible=tipoConsumible; }
 
-    /**
-     * Calcula dias restantes para vencer.
-     * @return dias restantes no negativos
+    /** Cambia el tipo de consumible.
+     *  @param tipoConsumible nuevo tipo
      */
-    public int diasParaVencer(){
-        java.util.Date f = parseFecha(fechaVencimiento); if(f==null) return 0;
-        long diff=f.getTime()-new java.util.Date().getTime(); return (int)Math.max(0, Math.ceil(diff/86_400_000.0));
-    }
+    public void setTipoConsumible(String tipoConsumible){ this.tipoConsumible = tipoConsumible; }
+
+    /** Estimación simple de días para vencer (placeholder).
+     *  @return 0 si no hay fecha, 1 si existe
+     */
+    public int diasParaVencer(){ return (fechaCaducidad==null||fechaCaducidad.isBlank())?0:1; }
 
     /** {@inheritDoc} */
-    public String listar(){ return "Consumible - vence: " + (fechaVencimiento==null? "N/A": fechaVencimiento) + " - " + getNombre(); }
+    @Override public String listar(){
+        return "Consumible — vence: " + (fechaCaducidad==null?"N/A":fechaCaducidad);
+    }
 }

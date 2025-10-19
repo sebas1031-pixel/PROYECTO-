@@ -1,68 +1,79 @@
 package co.edu.poli.pif.model;
 import java.io.Serializable; 
 import java.util.*;
-/**
- * Ingrediente compuesto por varios componentes basicos.
- * Mantiene id nombre cantidad unidad y lista de componentes.
- */
+/** Ingrediente compuesto por componentes base. */
 public class Ingrediente implements Serializable {
-    private int id;
-    private String nombre;
-    private int cantidad;
-    private String unidadmedida;
-    private List<ComponenteBase> componentes = new ArrayList<>();
 
-    /** Constructor por defecto. */
+    /** Identificador del ingrediente. */
+    private int id;
+
+    /** Nombre del ingrediente. */
+    private String nombre;
+
+    /** Cantidad total del ingrediente. */
+    private int cantidad;
+
+    /** Unidad de medida de la cantidad. */
+    private String unidadMedida;
+
+    /** Componente base asociado (composición mínima). */
+    private ComponenteBase componenteBase;
+
+    /** Componentes adicionales (opcional). */
+    private final List<ComponenteBase> componentes = new ArrayList<>();
+
     public Ingrediente() {}
 
-    /**
-     * Constructor completo.
-     * @param id identificador
-     * @param nombre nombre
-     * @param cantidad cantidad
-     * @param unidadmedida unidad de medida
-     */
-    public Ingrediente(int id, String nombre, int cantidad, String unidadmedida){
-        this.id=id; this.nombre=nombre; this.cantidad=cantidad; this.unidadmedida=unidadmedida;
+    public Ingrediente(int id, String nombre, int cantidad, String unidadMedida) {
+        this.id = id;
+        this.nombre = nombre;
+        this.cantidad = cantidad;
+        this.unidadMedida = unidadMedida;
     }
 
     /** @return id */
-    public int getId(){ return id; }
+    public int getId() { return id; }
+
     /** @param id nuevo id */
-    public void setId(int id){ this.id=id; }
+    public void setId(int id) { this.id = id; }
+
     /** @return nombre */
-    public String getNombre(){ return nombre; }
+    public String getNombre() { return nombre; }
+
     /** @param nombre nuevo nombre */
-    public void setNombre(String nombre){ this.nombre=nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+
     /** @return cantidad */
-    public int getCantidad(){ return cantidad; }
+    public int getCantidad() { return cantidad; }
+
     /** @param cantidad nueva cantidad */
-    public void setCantidad(int cantidad){ this.cantidad=cantidad; }
+    public void setCantidad(int cantidad) { this.cantidad = cantidad; }
+
     /** @return unidad de medida */
-    public String getUnidadmedida(){ return unidadmedida; }
-    /** @param unidadmedida nueva unidad de medida */
-    public void setUnidadmedida(String unidadmedida){ this.unidadmedida=unidadmedida; }
-    /** @return lista modificable de componentes */
-    public List<ComponenteBase> getComponentes(){ return componentes; }
+    public String getUnidadMedida() { return unidadMedida; }
+
+    /** @param unidadMedida nueva unidad de medida */
+    public void setUnidadMedida(String unidadMedida) { this.unidadMedida = unidadMedida; }
+
+    /** @return componente base principal */
+    public ComponenteBase getComponenteBase() { return componenteBase; }
+
+    /** @param componenteBase nuevo componente base */
+    public void setComponenteBase(ComponenteBase componenteBase) { this.componenteBase = componenteBase; }
+
+    /** @return lista modificable de componentes extra */
+    public List<ComponenteBase> getComponentes() { return componentes; }
 
     /**
-     * Agrega un componente no nulo a la lista.
-     * @param c componente a agregar
+     * Convierte unidades: cantidad * factor
+     * @param unidadDestino unidad destino (solo etiqueta)
+     * @param factor factor de conversión
+     * @return texto con el resultado convertido
      */
-    public void addComponente(ComponenteBase c){ if(c!=null) componentes.add(c); }
-
-    /**
-     * Convierte cantidad a otra unidad usando factor.
-     * @param unidadDestino nombre de unidad destino
-     * @param factor factor multiplicativo
-     * @return cantidad convertida
-     */
-    public double cantidadEnUnidad(String unidadDestino, double factor){
-        return Math.max(0, cantidad * factor);
+    public String cantidadEnUnidad(String unidadDestino, double factor){
+        double convertido = Math.max(0, cantidad) * Math.max(0d, factor);
+        return convertido + " " + unidadDestino;
     }
 
-    /** @return cadena de depuracion */
-    public String toString(){
-        return "Ingrediente{id=" + id + ", nombre='" + nombre + "', cantidad=" + cantidad + " " + unidadmedida + ", componentes=" + componentes + "}";
-    }
+    @Override public String toString() { return nombre + " (" + cantidad + " " + unidadMedida + ")"; }
 }
